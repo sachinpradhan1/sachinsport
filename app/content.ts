@@ -53,6 +53,46 @@ export const portfolioContent = {
   // Exactly the 6 videos that appear in the 3D rotating wheel
   featuredVideoIndices: [0, 1, 2, 3, 4, 5],
 
+  // ── FEATURED WORKS (for WorksWheel 3D Drum) ──
+  featuredWorks: [
+    {
+      title: "IELTS Speaking Mistake",
+      video: "/videos/newhg1.mp4",
+      image: "/videos/thumbnails/newhg1.jpg",
+      href: "#work",
+    },
+    {
+      title: "Stage Persona & Energy",
+      video: "/videos/newhg2.mp4",
+      image: "/videos/thumbnails/newhg2.jpg",
+      href: "#work",
+    },
+    {
+      title: "Viral Script & Hook",
+      video: "/videos/newhg3.mp4",
+      image: "/videos/thumbnails/newhg3.jpg",
+      href: "#work",
+    },
+    {
+      title: "On-Camera Storytelling",
+      video: "/videos/snapsave-app_3810606362347264465.mp4",
+      image: "/videos/thumbnails/snapsave-app_3810606362347264465.jpg",
+      href: "#work",
+    },
+    {
+      title: "Audience Engagement",
+      video: "/videos/snapsave-app_3809865079530437731.mp4",
+      image: "/videos/thumbnails/snapsave-app_3809865079530437731.jpg",
+      href: "#work",
+    },
+    {
+      title: "Brand Voice & Connection",
+      video: "/videos/snapsave-app_3812059778290782180.mp4",
+      image: "/videos/thumbnails/snapsave-app_3812059778290782180.jpg",
+      href: "#work",
+    },
+  ],
+
   // ── 5. YOUTUBE VIDEOS ──
   youtubeVideos: [
     {

@@ -14,6 +14,9 @@ import {
   MessageSquare,
   PenTool,
   Play,
+  Pause,
+  Volume2,
+  VolumeX,
   ChevronDown,
   ArrowRight,
   X,
@@ -492,6 +495,62 @@ export default function PortfolioPage() {
   const skillsRef = useReveal();
   const contactRef = useReveal();
 
+  const heroVideoRef = useRef<HTMLVideoElement>(null);
+  const [heroMuted, setHeroMuted] = useState(false);
+  const [heroPlaying, setHeroPlaying] = useState(true);
+
+  useEffect(() => {
+    const v = heroVideoRef.current;
+    if (!v) return;
+    v.muted = false;
+    v.volume = 1;
+    v.play().then(() => {
+      setHeroPlaying(true);
+      setHeroMuted(false);
+    }).catch(() => {
+      // Browser blocked unmuted autoplay; start muted and unmute on first user interaction
+      v.muted = true;
+      setHeroMuted(true);
+      v.play().then(() => setHeroPlaying(true)).catch(() => setHeroPlaying(false));
+
+      const unlockAudio = () => {
+        if (heroVideoRef.current) {
+          heroVideoRef.current.muted = false;
+          heroVideoRef.current.volume = 1;
+          heroVideoRef.current.play().catch(() => {});
+          setHeroMuted(false);
+        }
+        window.removeEventListener('pointerdown', unlockAudio);
+        window.removeEventListener('keydown', unlockAudio);
+      };
+      window.addEventListener('pointerdown', unlockAudio, { once: true });
+      window.addEventListener('keydown', unlockAudio, { once: true });
+    });
+  }, []);
+
+  const toggleHeroSound = () => {
+    const v = heroVideoRef.current;
+    if (!v) return;
+    v.muted = !v.muted;
+    setHeroMuted(v.muted);
+    if (v.paused) {
+      v.play().catch(() => {});
+      setHeroPlaying(true);
+    }
+  };
+
+  const toggleHeroPlay = () => {
+    const v = heroVideoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      v.play().catch(() => {});
+      setHeroPlaying(true);
+    } else {
+      v.pause();
+      setHeroPlaying(false);
+    }
+  };
+
   const [showMore, setShowMore] = useState(false);
   const [activePosterModal, setActivePosterModal] = useState<{
     poster: { id: string; image: string; slides?: string[] };
@@ -548,82 +607,190 @@ export default function PortfolioPage() {
       <main style={{ background: '#050505', color: '#fff', minHeight: '100vh', overflowX: 'hidden' }}>
 
         {/* ═══════════ 1. HERO ═══════════ */}
-        <section style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', position: 'relative', overflow: 'hidden' }}>
-          {/* Grid bg */}
-          <div style={{
-            position: 'absolute', inset: 0, zIndex: 0,
-            backgroundImage: 'linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)',
-            backgroundSize: '60px 60px',
-            maskImage: 'radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 100%)',
-            WebkitMaskImage: 'radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 100%)',
-          }} />
-
-          <div style={{ maxWidth: 1280, margin: '0 auto', padding: '120px 24px 80px', width: '100%', position: 'relative', zIndex: 1 }}>
-            <p style={{ fontSize: 10, letterSpacing: '0.4em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.3)', fontWeight: 700, marginBottom: 24 }}>
-              Creator · Speaker · Storyteller
-            </p>
-
-            {/* NAME — BLUE */}
-            <h1 style={{
-              fontSize: 'clamp(3.5rem, 10vw, 10rem)',
-              fontWeight: 900,
-              lineHeight: 0.85,
-              letterSpacing: '-0.06em',
+        <section style={{ position: 'relative', overflow: 'hidden', background: '#050505' }}>
+          {/* MEET THE BATMAN — Above the video, outside the video frame */}
+          <div style={{ maxWidth: 1280, margin: '0 auto', padding: '28px 24px 14px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+            <svg
+              width="28"
+              height="15"
+              viewBox="0 0 64 32"
+              fill="#ef4444"
+              style={{ filter: 'drop-shadow(0 0 10px rgba(239,68,68,0.85))' }}
+              aria-hidden="true"
+            >
+              <path d="M32 30c-2-7-7-10-12-8-3 1-5 4-6 6-1-4-4-7-8-8-3-1-5 0-6 1 2-6 7-11 14-13 4-1 8-1 11 1l2-7 3 5 2-5 2 7c3-2 7-2 11-1 7 2 12 7 14 13-1-1-3-2-6-1-4 1-7 4-8 8-1-2-3-5-6-6-5-2-10 1-12 8z" />
+            </svg>
+            <p style={{
+              fontSize: 'clamp(0.85rem, 1.6vw, 1.05rem)',
+              letterSpacing: '0.35em',
               textTransform: 'uppercase',
+              color: '#ef4444',
+              fontWeight: 900,
               margin: 0,
-              color: '#3b82f6',
+              textShadow: '0 0 20px rgba(239,68,68,0.75)',
             }}>
-              SACHIN<br />PRADHAN
+              MEET THE BATMAN
+            </p>
+          </div>
+
+          {/* Hero Video Stage (1128.mov — clean, no text on top) */}
+          <div style={{ position: 'relative', width: '100%', maxWidth: 1280, margin: '0 auto', padding: '0 24px' }}>
+            <div
+              className="group"
+              onClick={toggleHeroPlay}
+              style={{ position: 'relative', width: '100%', height: '70vh', minHeight: 420, overflow: 'hidden', borderRadius: 16, background: '#000', border: '1px solid rgba(255,255,255,0.08)', cursor: 'pointer' }}
+            >
+              <video
+                ref={heroVideoRef}
+                src="https://6ubkil30gqhnj8b4.public.blob.vercel-storage.com/1128.mov"
+                autoPlay
+                loop
+                muted={heroMuted}
+                playsInline
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain',
+                  display: 'block',
+                }}
+              />
+
+              {/* Center Pause / Play Button — appears on hover */}
+              <div
+                className="opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: 'rgba(0,0,0,0.25)',
+                  pointerEvents: 'none',
+                  zIndex: 2,
+                }}
+              >
+                <div style={{
+                  width: 68,
+                  height: 68,
+                  borderRadius: '50%',
+                  background: 'rgba(0,0,0,0.7)',
+                  backdropFilter: 'blur(12px)',
+                  border: '1px solid rgba(255,255,255,0.25)',
+                  color: '#fff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+                }}>
+                  {heroPlaying ? <Pause size={26} /> : <Play size={26} style={{ marginLeft: 3 }} />}
+                </div>
+              </div>
+
+              {/* Sound Toggle Button */}
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleHeroSound();
+                }}
+                aria-label={heroMuted ? 'Unmute video' : 'Mute video'}
+                style={{
+                  position: 'absolute',
+                  bottom: 20,
+                  right: 20,
+                  zIndex: 3,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: '10px 18px',
+                  borderRadius: 100,
+                  background: 'rgba(0,0,0,0.75)',
+                  backdropFilter: 'blur(10px)',
+                  border: '1px solid rgba(255,255,255,0.25)',
+                  color: '#fff',
+                  fontSize: 12,
+                  fontWeight: 700,
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  cursor: 'pointer',
+                }}
+              >
+                {heroMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                <span>{heroMuted ? 'Tap for Sound' : 'Sound On'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Name & Aesthetic Buttons Under the Video */}
+          <div style={{ maxWidth: 1120, margin: '0 auto', padding: '48px 48px 80px', width: '100%', position: 'relative', zIndex: 1, textAlign: 'center' }}>
+            {/* NAME — ONE LINE BLUE CENTERED */}
+            <h1 style={{
+              fontSize: 'clamp(2rem, 6.8vw, 6.5rem)',
+              fontWeight: 900,
+              lineHeight: 0.95,
+              letterSpacing: '-0.05em',
+              textTransform: 'uppercase',
+              margin: '0 auto',
+              color: '#3b82f6',
+              whiteSpace: 'nowrap',
+            }}>
+              SACHIN PRADHAN
             </h1>
 
             <p style={{
-              fontSize: 'clamp(0.85rem, 2vw, 1.15rem)',
-              letterSpacing: '0.15em',
+              fontSize: 'clamp(0.85rem, 1.8vw, 1.1rem)',
+              letterSpacing: '0.2em',
               textTransform: 'uppercase',
-              color: 'rgba(255,255,255,0.4)',
+              color: 'rgba(255,255,255,0.45)',
               fontWeight: 300,
-              marginTop: 24,
+              marginTop: 20,
             }}>
               Public Speaker &nbsp;|&nbsp; Content Creator &nbsp;|&nbsp; On-Camera Personality
             </p>
 
-            {/* Photo + Tagline */}
-            <div style={{ display: 'flex', gap: 48, marginTop: 60, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-              <div style={{ position: 'relative', flexShrink: 0 }}>
-                <div style={{ width: 280, height: 380, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)' }}>
-                  <img src="/jpg/sachin-3.jpeg" alt="Sachin Pradhan" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                </div>
-                <div style={{ position: 'absolute', width: 280, height: 380, border: '1px solid rgba(255,255,255,0.04)', top: 8, left: 8, zIndex: -1 }} />
-              </div>
-
-              <div style={{ flex: 1, minWidth: 280 }}>
-                <blockquote style={{
-                  fontSize: 'clamp(1.5rem, 3vw, 2.5rem)',
-                  fontStyle: 'italic', fontWeight: 300, lineHeight: 1.3,
-                  color: 'rgba(255,255,255,0.85)', margin: 0, maxWidth: 540,
+            {/* Tagline + Aesthetic 3-Button Row */}
+            <div style={{ marginTop: 40, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <blockquote style={{
+                fontSize: 'clamp(1.4rem, 2.8vw, 2.25rem)',
+                fontStyle: 'italic', fontWeight: 300, lineHeight: 1.35,
+                color: 'rgba(255,255,255,0.85)', margin: 0, maxWidth: 620,
+              }}>
+                &ldquo;I turn ideas into stories that people actually <span style={{ fontWeight: 700, fontStyle: 'normal', color: '#fff' }}>feel.</span>&rdquo;
+              </blockquote>
+              <p style={{ color: 'rgba(255,255,255,0.4)', marginTop: 18, fontSize: 14, maxWidth: 480 }}>
+                Helping brands connect, engage, and grow through powerful storytelling.
+              </p>
+              <div style={{ display: 'flex', gap: 14, marginTop: 36, flexWrap: 'wrap', justifyContent: 'center' }}>
+                <a href="#work" style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 8, padding: '16px 34px',
+                  background: '#fff', color: '#000', fontWeight: 800, fontSize: 12,
+                  textTransform: 'uppercase', letterSpacing: '0.18em', textDecoration: 'none',
+                  borderRadius: 100, transition: 'transform 0.25s ease, opacity 0.25s ease',
                 }}>
-                  &ldquo;I turn ideas into stories that people actually <span style={{ fontWeight: 700, fontStyle: 'normal', color: '#fff' }}>feel.</span>&rdquo;
-                </blockquote>
-                <p style={{ color: 'rgba(255,255,255,0.35)', marginTop: 20, fontSize: 14, maxWidth: 480 }}>
-                  Helping brands connect, engage, and grow through powerful storytelling.
-                </p>
-                <div style={{ display: 'flex', gap: 12, marginTop: 32, flexWrap: 'wrap' }}>
-                  <a href="#work" style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 8, padding: '18px 40px',
-                    background: '#fff', color: '#000', fontWeight: 800, fontSize: 13,
-                    textTransform: 'uppercase', letterSpacing: '0.2em', textDecoration: 'none',
-                  }}>Watch My Videos</a>
-                  <a href="#contact" style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 8, padding: '18px 40px',
-                    background: 'transparent', color: '#fff', fontWeight: 800, fontSize: 13,
-                    textTransform: 'uppercase', letterSpacing: '0.2em', textDecoration: 'none',
-                    border: '1px solid rgba(255,255,255,0.2)',
-                  }}>Hire Me</a>
-                </div>
+                  <Play size={14} fill="currentColor" />
+                  Watch My Videos
+                </a>
+                <a href="#posters" style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 8, padding: '16px 34px',
+                  background: 'rgba(59,130,246,0.12)', color: '#60a5fa', fontWeight: 800, fontSize: 12,
+                  textTransform: 'uppercase', letterSpacing: '0.18em', textDecoration: 'none',
+                  border: '1px solid rgba(59,130,246,0.4)', borderRadius: 100,
+                  backdropFilter: 'blur(8px)', transition: 'transform 0.25s ease, background 0.25s ease',
+                }}>
+                  Trendy Posters
+                </a>
+                <a href="#contact" style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 8, padding: '16px 34px',
+                  background: 'transparent', color: '#fff', fontWeight: 800, fontSize: 12,
+                  textTransform: 'uppercase', letterSpacing: '0.18em', textDecoration: 'none',
+                  border: '1px solid rgba(255,255,255,0.2)', borderRadius: 100,
+                  transition: 'transform 0.25s ease, border-color 0.25s ease',
+                }}>
+                  Hire Me
+                </a>
               </div>
             </div>
 
-            <div style={{ marginTop: 80, display: 'flex', alignItems: 'center', gap: 8, color: 'rgba(255,255,255,0.2)' }}>
+            <div style={{ marginTop: 64, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: 'rgba(255,255,255,0.25)' }}>
               <ChevronDown size={16} style={{ animation: 'bounce 2s infinite' }} />
               <span style={{ fontSize: 10, letterSpacing: '0.3em', textTransform: 'uppercase' }}>Scroll to explore</span>
             </div>
